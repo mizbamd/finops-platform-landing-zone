@@ -1,0 +1,73 @@
+# Reference overlay — keystone workloads on AKS
+# Labels carry FinOps tags for chargeback and policy compliance.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: merchandising-keystone
+  labels:
+    cost-center: CC-MERCH-PLATFORM
+    platform-domain: merchandising
+    finops-tier: tier-0-critical
+    portfolio-repo: finops-platform-landing-zone
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: item-cost-ledger
+  namespace: merchandising-keystone
+  labels:
+    app: item-cost-ledger
+    stack: java-spring-temporal
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: item-cost-ledger
+  template:
+    metadata:
+      labels:
+        app: item-cost-ledger
+      annotations:
+        cost-center: CC-MERCH-PLATFORM
+        owner: platform-architecture@example.com
+    spec:
+      containers:
+        - name: ledger
+          image: ghcr.io/example/item-cost-ledger:latest
+          env:
+            - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+              valueFrom:
+                secretKeyRef:
+                  name: eventhub-credentials
+                  key: bootstrap
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://otel-collector.observability.svc:4317
+            - name: TEMPORAL_HOST
+              value: temporal-frontend.merchandising-keystone.svc:7233
+          ports:
+            - containerPort: 8090
+              name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: governed-mcp-gateway
+  namespace: merchandising-keystone
+  labels:
+    app: governed-mcp-gateway
+    stack: java-python-mcp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: governed-mcp-gateway
+  template:
+    metadata:
+      labels:
+        app: governed-mcp-gateway
+    spec:
+      containers:
+        - name: mcp-java
+          image: ghcr.io/example/governed-mcp-gateway-java:latest
+          ports:
+            - containerPort: 8086

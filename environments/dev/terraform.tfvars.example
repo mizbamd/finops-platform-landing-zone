@@ -1,0 +1,15 @@
+subscription_id = "00000000-0000-0000-0000-000000000000"
+
+org             = "retail-platform"
+workload        = "merchandising-keystone"
+environment     = "dev"
+cost_center     = "CC-MERCH-PLATFORM"
+owner           = "platform-architecture@example.com"
+platform_domain = "merchandising"
+finops_tier     = "tier-1-standard"
+
+monthly_budget_usd  = 25000
+budget_alert_emails = ["finops-platform@example.com"]
+
+aks_node_count = 3
+aks_vm_size    = "Standard_D4s_v5"
